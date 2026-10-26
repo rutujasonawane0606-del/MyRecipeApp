@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myrecipeapp.presentation.navigation.RecipeNavHost
 import com.example.myrecipeapp.presentation.screen.home.HomeScreen
 import com.example.myrecipeapp.ui.theme.MyRecipeAppTheme
 
@@ -22,7 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyRecipeAppTheme {
 
-                HomeScreen(onRecipeClick = { })
+                RecipeNavHost()
             }
         }
     }

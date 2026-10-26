@@ -32,6 +32,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,8 @@ fun RecipeDetailsContent(details: RecipeDTO) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .background(color = MyOrange.copy(alpha = 0.02f)),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     )
     {
@@ -61,7 +63,7 @@ fun RecipeDetailsContent(details: RecipeDTO) {
             contentDescription = details.name,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp)
+                .height(180.dp)
                 .clip(RoundedCornerShape(24.dp)),
             contentScale = ContentScale.Crop
         )
@@ -69,23 +71,29 @@ fun RecipeDetailsContent(details: RecipeDTO) {
 
             Text(
                 text = details.name,
-                fontSize = 16.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.DarkGray
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 InfoChip(label = details.cuisine, icon = Icons.Default.Public)
+
+                Spacer(modifier = Modifier.width(12.dp))
+
                 InfoChip(label = details.difficulty, icon = Icons.Default.Star)
+                Spacer(modifier = Modifier.width(12.dp))
+
                 InfoChip(
                     label = details.mealType.firstOrNull() ?: "", icon = Icons.Default.Bolt
-
-
                 )
+                Spacer(modifier = Modifier.width(12.dp))
+
             }
         }
 
@@ -101,30 +109,30 @@ fun RecipeDetailsContent(details: RecipeDTO) {
                     value = "${details.prepTimeMinutes}"
                 )
 
-                HorizontalDivider(
+                VerticalDivider(
                     modifier = Modifier.height(36.dp),
                     thickness = 1.dp,
-                    color = Color.Gray.copy(alpha = 0.2f)
+                    color = Color.Gray.copy(alpha = 0.5f)
                 )
                 StatItem(
                     icon = Icons.Default.Whatshot,
                     label = "Cook",
                     value = "${details.cookTimeMinutes}"
                 )
-                HorizontalDivider(
+                VerticalDivider(
                     modifier = Modifier.height(36.dp),
                     thickness = 1.dp,
-                    color = Color.Gray.copy(alpha = 0.2f)
+                    color = Color.Gray.copy(alpha = 0.5f)
                 )
                 StatItem(
                     icon = Icons.Default.Egg,
                     label = "Serves",
                     value = "${details.servings}"
                 )
-                HorizontalDivider(
+                VerticalDivider(
                     modifier = Modifier.height(36.dp),
                     thickness = 1.dp,
-                    color = Color.Gray.copy(alpha = 0.2f)
+                    color = Color.Gray.copy(alpha = 0.5f)
                 )
                 StatItem(
                     icon = Icons.Default.LocalFireDepartment,
@@ -172,7 +180,7 @@ fun RecipeDetailsContent(details: RecipeDTO) {
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(28.dp)
+                            .size(24.dp)
                             .clip(CircleShape)
                             .background(color = MyOrange),
                         contentAlignment = Alignment.Center
@@ -189,9 +197,8 @@ fun RecipeDetailsContent(details: RecipeDTO) {
 
                     Text(
                         text = instruction,
-                         color = Color.DarkGray.copy(alpha = 0.85f),
-                        modifier = Modifier.padding(top = 4.dp)
-                     )
+                        color = Color.DarkGray.copy(alpha = 0.85f),
+                    )
                 }
             }
         }

@@ -43,7 +43,7 @@ fun DetailSection(
         border = CardDefaults.outlinedCardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding( 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         )
         {
@@ -68,6 +68,9 @@ fun DetailSection(
                 )
 
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
             content()
 
         }
