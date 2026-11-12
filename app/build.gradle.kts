@@ -2,8 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-
-    //id("org.jetbrains.kotlin.plugin.serialization") version "2.4.20"
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -13,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.myrecipeapp"
+        applicationId = "com.sunbeam.myrecipeapp"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -52,6 +51,9 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.ui)
     implementation(libs.firebase.crashlytics.buildtools)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

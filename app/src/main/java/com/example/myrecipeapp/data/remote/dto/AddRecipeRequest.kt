@@ -4,17 +4,17 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class AddRecipeRequest(
-
-    val caloriesPerServing: Int,
-    val cookTimeMinutes: Int,
+    val name: String,
     val cuisine: String,
     val difficulty: String,
+    val prepTimeMinutes: Int,
+    val cookTimeMinutes: Int,
+    val servings: Int,
+    val caloriesPerServing: Int,
     val ingredients: List<String>,
     val instructions: List<String>,
-    val mealType: List<String>,
-    val name: String,
-    val prepTimeMinutes: Int,
-    val servings: Int,
-    val tags: List<String>
-
+    val mealType: List<String> = listOf("Dinner"),
+    val tags: List<String> = emptyList(),
+    val image: String = "https://cdn.dummyjson.com/recipe-images/1.webp"
 )
+
