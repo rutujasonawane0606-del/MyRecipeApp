@@ -15,6 +15,8 @@ data class AddRecipeRequest(
     val instructions: List<String>,
     val mealType: List<String> = listOf("Dinner"),
     val tags: List<String> = emptyList(),
-    val image: String = "https://cdn.dummyjson.com/recipe-images/1.webp"
+    val image: String = "",
+    val isPrivate: Boolean = false,
+    val creatorId: String = ""
 )
 

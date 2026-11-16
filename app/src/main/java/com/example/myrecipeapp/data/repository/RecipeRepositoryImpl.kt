@@ -14,9 +14,12 @@ class RecipeRepositoryImpl(
     private val firestoreService: FirestoreRecipeService = FirestoreRecipeService()
 ) : RecipeRepository {
 
+    override fun getDeviceId(): String = localStorage.getOrCreateDeviceId()
+
     override suspend fun getAllRecipes(): List<RecipeDTO> {
+        val deviceId = localStorage.getOrCreateDeviceId()
         val firestoreRecipes = try {
-            firestoreService.getCustomRecipes()
+            firestoreService.getCustomRecipes(deviceId)
         } catch (e: Exception) {
             emptyList()
         }
@@ -24,8 +27,10 @@ class RecipeRepositoryImpl(
         // Cache firestore recipes locally so they are always available offline
         firestoreRecipes.forEach { localStorage.saveCustomRecipe(it) }
 
-        // Merge both firestore and local recipes, removing duplicates by ID
-        val localRecipes = localStorage.getCustomRecipes()
+        // Merge both firestore and local recipes, filtering out any foreign private recipes
+        val localRecipes = localStorage.getCustomRecipes().filter {
+            !it.isPrivate || it.creatorId.isBlank() || it.creatorId == deviceId
+        }
         val customRecipes = (firestoreRecipes + localRecipes).distinctBy { it.id }
 
         return try {
@@ -49,6 +54,7 @@ class RecipeRepositoryImpl(
     }
 
     override suspend fun addRecipe(request: AddRecipeRequest): RecipeDTO {
+        val deviceId = localStorage.getOrCreateDeviceId()
         val recipeToSave = RecipeDTO(
             caloriesPerServing = request.caloriesPerServing,
             cookTimeMinutes = request.cookTimeMinutes,
@@ -64,7 +70,9 @@ class RecipeRepositoryImpl(
             rating = 5.0,
             reviewCount = 1,
             servings = request.servings,
-            tags = request.tags
+            tags = request.tags,
+            isPrivate = request.isPrivate,
+            creatorId = request.creatorId.ifBlank { deviceId }
         )
 
         val savedLocal = localStorage.saveCustomRecipe(recipeToSave)
@@ -80,6 +88,7 @@ class RecipeRepositoryImpl(
 
     override suspend fun updateRecipe(id: Int, request: AddRecipeRequest): RecipeDTO {
         val existing = getRecipeById(id)
+        val deviceId = localStorage.getOrCreateDeviceId()
         val updated = existing.copy(
             name = request.name,
             cuisine = request.cuisine,
@@ -92,7 +101,9 @@ class RecipeRepositoryImpl(
             instructions = request.instructions,
             mealType = request.mealType,
             tags = request.tags,
-            image = if (request.image.isNotBlank()) request.image else existing.image
+            image = request.image,
+            isPrivate = request.isPrivate,
+            creatorId = if (existing.creatorId.isNotBlank()) existing.creatorId else deviceId
         )
         localStorage.updateCustomRecipe(updated)
         try {

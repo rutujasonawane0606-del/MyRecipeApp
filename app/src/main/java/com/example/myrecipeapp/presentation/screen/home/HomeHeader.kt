@@ -1,6 +1,8 @@
 package com.example.myrecipeapp.presentation.screen.home
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,19 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.RestaurantMenu
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myrecipeapp.R
 import com.example.myrecipeapp.ui.theme.MyOrange
 
 @Preview(showSystemUi = true, showBackground = true)
@@ -41,18 +44,20 @@ fun HomeHeader() {
     ) {
         Box(
             modifier = Modifier
-                .size(48.dp)
-                .background(
-                    color = MyOrange,
-                    shape = RoundedCornerShape(16.dp)
-                ),
+                .size(52.dp)
+                .shadow(elevation = 4.dp, shape = RoundedCornerShape(16.dp), spotColor = MyOrange.copy(alpha = 0.4f))
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color.White)
+                .border(width = 1.5.dp, color = MyOrange.copy(alpha = 0.3f), shape = RoundedCornerShape(16.dp)),
             contentAlignment = Alignment.Center
-
         ) {
-            Icon(
-                imageVector = Icons.Default.RestaurantMenu,
-                contentDescription = "Restaurant Menu",
-                tint = Color.White
+            Image(
+                painter = painterResource(id = R.drawable.playstore_icon_512),
+                contentDescription = "Chef Avatar",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Crop
             )
         }
 
@@ -61,7 +66,7 @@ fun HomeHeader() {
         Column {
 
             Text(
-                text = "Hello ,Chef!",
+                text = "Hello, Chef!",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.DarkGray
@@ -69,7 +74,9 @@ fun HomeHeader() {
 
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Find something delicious to cook", color = Color.DarkGray
+                text = "Find something delicious to cook",
+                color = Color.DarkGray,
+                fontSize = 14.sp
             )
         }
     }

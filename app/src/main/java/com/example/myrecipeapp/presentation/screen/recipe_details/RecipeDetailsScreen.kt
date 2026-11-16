@@ -35,6 +35,7 @@ import com.example.myrecipeapp.data.remote.dto.RecipeDTO
 import com.example.myrecipeapp.presentation.componants.ErrorMessage
 import com.example.myrecipeapp.presentation.componants.LoadingIndicator
 import com.example.myrecipeapp.presentation.componants.MyTopBar
+import com.example.myrecipeapp.presentation.utils.IngredientScaler
 import com.example.myrecipeapp.presentation.viewmodels.RecipeDetailsViewModel
 import com.example.myrecipeapp.ui.theme.MyOrange
 
@@ -42,7 +43,7 @@ import com.example.myrecipeapp.ui.theme.MyOrange
 fun RecipeDetailsScreen(
     recipeID: Int,
     onBack: () -> Unit,
-    onStartCooking: (Int) -> Unit,
+    onStartCooking: (Int, Int) -> Unit,
     onEditRecipe: (Int) -> Unit,
     viewModel: RecipeDetailsViewModel = viewModel()
 ) {
@@ -88,7 +89,7 @@ fun RecipeDetailsScreen(
                             )
                         }
 
-                        IconButton(onClick = { shareRecipe(context, viewModel.recipe) }) {
+                        IconButton(onClick = { shareRecipe(context, viewModel.recipe, viewModel.currentServings) }) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = "Share",
@@ -126,7 +127,7 @@ fun RecipeDetailsScreen(
                         onAddSingleIngredientToShoppingList = { ingredient ->
                             viewModel.addSingleIngredientToShoppingList(ingredient)
                         },
-                        onStartCookingClick = { onStartCooking(recipeID) }
+                        onStartCookingClick = { onStartCooking(recipeID, viewModel.currentServings) }
                     )
                 }
             }
@@ -161,21 +162,33 @@ fun RecipeDetailsScreen(
     }
 }
 
-private fun shareRecipe(context: Context, recipe: RecipeDTO?) {
+private fun shareRecipe(context: Context, recipe: RecipeDTO?, currentServings: Int = 4) {
     if (recipe == null) return
+    val originalServings = if (recipe.servings > 0) recipe.servings else 4
+    val isScaled = currentServings != originalServings
+    val factor = currentServings.toDouble() / originalServings.toDouble()
+
     val shareText = buildString {
         appendLine("🍳 ${recipe.name}")
         appendLine("━━━━━━━━━━━━━━━━━━━")
         appendLine("🌍 Cuisine: ${recipe.cuisine} | ⭐ Rating: ${if (recipe.rating > 0) "${recipe.rating}/5" else "N/A"}")
-        appendLine("⏱️ Prep: ${recipe.prepTimeMinutes}m | Cook: ${recipe.cookTimeMinutes}m | Servings: ${recipe.servings}")
-        appendLine("🔥 Calories: ${recipe.caloriesPerServing} kcal")
+        if (isScaled) {
+            appendLine("👥 Servings: $currentServings (Scaled from $originalServings, ${String.format("%.1fx", factor)})")
+        } else {
+            appendLine("👥 Servings: $originalServings")
+        }
+        appendLine("⏱️ Prep: ${recipe.prepTimeMinutes}m | Cook: ${recipe.cookTimeMinutes}m | 🔥 ${recipe.caloriesPerServing} kcal")
         appendLine()
         appendLine("🛒 Ingredients:")
-        recipe.ingredients.forEach { appendLine("  • $it") }
+        recipe.ingredients.forEach {
+            val scaled = IngredientScaler.scale(it, originalServings, currentServings)
+            appendLine("  • $scaled")
+        }
         appendLine()
         appendLine("👩‍🍳 Instructions:")
         recipe.instructions.forEachIndexed { index, step ->
-            appendLine("  ${index + 1}. $step")
+            val scaledStep = IngredientScaler.scaleInstruction(step, originalServings, currentServings)
+            appendLine("  ${index + 1}. $scaledStep")
         }
         appendLine()
         appendLine("Shared from My Recipe App ✨")

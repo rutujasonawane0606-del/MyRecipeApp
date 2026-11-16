@@ -37,6 +37,7 @@ class AddRecipeViewModel : ViewModel() {
     var calories by mutableStateOf("300")
     var selectedMealType by mutableStateOf("Dinner")
     var imageUri by mutableStateOf("")
+    var isPrivate by mutableStateOf(false)
 
     val ingredients = mutableStateListOf<String>()
     var currentIngredient by mutableStateOf("")
@@ -67,7 +68,8 @@ class AddRecipeViewModel : ViewModel() {
                 servings = r.servings.toString()
                 calories = r.caloriesPerServing.toString()
                 selectedMealType = r.mealType.firstOrNull() ?: "Dinner"
-                imageUri = r.image
+                imageUri = if (r.image == "https://cdn.dummyjson.com/recipe-images/1.webp" && r.id > 100) "" else r.image
+                isPrivate = r.isPrivate
                 ingredients.clear()
                 ingredients.addAll(r.ingredients)
                 instructions.clear()
@@ -160,7 +162,9 @@ class AddRecipeViewModel : ViewModel() {
             instructions = instructions.toList(),
             mealType = listOf(selectedMealType),
             tags = listOf(cuisine.trim(), difficulty),
-            image = if (imageUri.isNotBlank()) imageUri else "https://cdn.dummyjson.com/recipe-images/1.webp"
+            image = imageUri.trim(),
+            isPrivate = isPrivate,
+            creatorId = repository.getDeviceId()
         )
 
         viewModelScope.launch {

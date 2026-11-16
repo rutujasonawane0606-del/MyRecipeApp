@@ -16,10 +16,11 @@ import kotlinx.coroutines.launch
 enum class QuickFilter(val label: String) {
     ALL("All"),
     FAVORITES("❤️ Favorites"),
+    MY_RECIPES("👨‍🍳 My Recipes"),
+    PRIVATE("🔒 Private"),
     QUICK("⏱️ < 30 Mins"),
     HEALTHY("🥗 < 400 Cal"),
-    TOP_RATED("⭐ 4.5+"),
-    MY_RECIPES("👨‍🍳 My Recipes")
+    TOP_RATED("⭐ 4.5+")
 }
 
 enum class RecipeSort(val label: String) {
@@ -146,10 +147,11 @@ class HomeViewModel : ViewModel() {
         list = when (activeQuickFilter) {
             QuickFilter.ALL -> list
             QuickFilter.FAVORITES -> list.filter { favoriteIds.contains(it.id) }
+            QuickFilter.MY_RECIPES -> list.filter { repository.isCustomRecipe(it.id) }
+            QuickFilter.PRIVATE -> list.filter { it.isPrivate }
             QuickFilter.QUICK -> list.filter { (it.prepTimeMinutes + it.cookTimeMinutes) <= 30 }
             QuickFilter.HEALTHY -> list.filter { it.caloriesPerServing in 1..400 }
             QuickFilter.TOP_RATED -> list.filter { it.rating >= 4.5 }
-            QuickFilter.MY_RECIPES -> list.filter { repository.isCustomRecipe(it.id) }
         }
 
         // 2. Cuisine Category Filter

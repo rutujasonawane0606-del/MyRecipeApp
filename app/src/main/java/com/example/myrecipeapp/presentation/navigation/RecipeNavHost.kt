@@ -11,20 +11,32 @@ import com.example.myrecipeapp.presentation.screen.cooking_mode.CookingModeScree
 import com.example.myrecipeapp.presentation.screen.home.HomeScreen
 import com.example.myrecipeapp.presentation.screen.recipe_details.RecipeDetailsScreen
 import com.example.myrecipeapp.presentation.screen.shopping_list.ShoppingListScreen
+import com.example.myrecipeapp.presentation.screen.splash.SplashScreen
 import com.example.myrecipeapp.presentation.viewmodels.HomeViewModel
 
 @Composable
 fun RecipeNavHost() {
 
     val navController = rememberNavController()
+    // Pre-initialize HomeViewModel so data fetches immediately in background during Splash
+    val homeViewModel: HomeViewModel = viewModel()
 
     NavHost(
         navController = navController,
-        startDestination = HomeRoute
+        startDestination = SplashRoute
     ) {
-        composable<HomeRoute> { backStackEntry ->
-            val homeViewModel: HomeViewModel = viewModel()
+        composable<SplashRoute> {
+            SplashScreen(
+                isLoading = homeViewModel.isLoading,
+                onSplashFinished = {
+                    navController.navigate(HomeRoute) {
+                        popUpTo<SplashRoute> { inclusive = true }
+                    }
+                }
+            )
+        }
 
+        composable<HomeRoute> { backStackEntry ->
             val refreshNeeded = backStackEntry.savedStateHandle.get<Boolean>("refresh_needed") ?: false
             if (refreshNeeded) {
                 homeViewModel.refresh()
@@ -54,8 +66,8 @@ fun RecipeNavHost() {
                     navController.previousBackStackEntry?.savedStateHandle?.set("refresh_needed", true)
                     navController.popBackStack()
                 },
-                onStartCooking = { id ->
-                    navController.navigate(CookingModeRoute(recipeId = id))
+                onStartCooking = { id, servings ->
+                    navController.navigate(CookingModeRoute(recipeId = id, scaledServings = servings))
                 },
                 onEditRecipe = { id ->
                     navController.navigate(AddRecipeRoute(recipeIdToEdit = id))
@@ -83,6 +95,7 @@ fun RecipeNavHost() {
 
             CookingModeScreen(
                 recipeId = cookingRoute.recipeId,
+                scaledServings = cookingRoute.scaledServings,
                 onBack = {
                     navController.popBackStack()
                 }

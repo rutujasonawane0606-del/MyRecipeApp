@@ -11,6 +11,7 @@ import com.example.myrecipeapp.data.remote.dto.RecipeDTO
 import com.example.myrecipeapp.data.remote.ktorClient
 import com.example.myrecipeapp.data.repository.RecipeRepositoryImpl
 import com.example.myrecipeapp.domain.repository.RecipeRepository
+import com.example.myrecipeapp.presentation.utils.IngredientScaler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,8 +24,22 @@ class CookingModeViewModel : ViewModel() {
     var recipe by mutableStateOf<RecipeDTO?>(null)
         private set
 
+    var scaledServings by mutableIntStateOf(4)
+        private set
+
     var currentStepIndex by mutableIntStateOf(0)
         private set
+
+    val originalServings: Int
+        get() = if ((recipe?.servings ?: 0) > 0) recipe!!.servings else 4
+
+    val scaledIngredients: List<String>
+        get() {
+            val r = recipe ?: return emptyList()
+            return r.ingredients.map {
+                IngredientScaler.scale(it, originalServings, scaledServings)
+            }
+        }
 
     var isLoading by mutableStateOf(true)
         private set
@@ -44,7 +59,8 @@ class CookingModeViewModel : ViewModel() {
 
     private var timerJob: Job? = null
 
-    fun loadRecipe(recipeId: Int) {
+    fun loadRecipe(recipeId: Int, targetServings: Int = 4) {
+        scaledServings = targetServings
         viewModelScope.launch {
             isLoading = true
             try {
@@ -117,6 +133,16 @@ class CookingModeViewModel : ViewModel() {
         pauseTimer()
         timerSecondsRemaining = initialTimerSeconds
         isTimerFinished = false
+    }
+
+    fun dismissTimerAlert() {
+        isTimerFinished = false
+    }
+
+    fun addMoreTimeAndResume(minutes: Int) {
+        isTimerFinished = false
+        addTimerMinutes(minutes)
+        startTimer()
     }
 
     fun addTimerMinutes(minutes: Int) {

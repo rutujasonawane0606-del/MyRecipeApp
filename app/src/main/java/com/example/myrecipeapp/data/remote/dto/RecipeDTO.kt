@@ -19,5 +19,7 @@ data class RecipeDTO(
     val reviewCount: Int = 0,
     val servings: Int = 0,
     val tags: List<String> = emptyList(),
-    val userId: Int = 0
+    val userId: Int = 0,
+    val isPrivate: Boolean = false,
+    val creatorId: String = ""
 )

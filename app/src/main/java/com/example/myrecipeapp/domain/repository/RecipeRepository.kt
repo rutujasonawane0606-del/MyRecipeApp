@@ -18,6 +18,8 @@ interface RecipeRepository {
 
     fun isCustomRecipe(id: Int): Boolean
 
+    fun getDeviceId(): String
+
     fun getFavoriteIds(): Set<Int>
 
     fun toggleFavorite(recipeId: Int): Boolean

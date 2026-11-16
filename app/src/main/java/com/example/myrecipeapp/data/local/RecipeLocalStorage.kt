@@ -20,6 +20,17 @@ class RecipeLocalStorage(
     private val shoppingListFile = File(context.filesDir, "shopping_list.json")
     private val prefs = context.getSharedPreferences("recipe_prefs", Context.MODE_PRIVATE)
 
+    // --- Device / User Identity ---
+
+    fun getOrCreateDeviceId(): String {
+        var id = prefs.getString("user_device_id", null)
+        if (id.isNullOrBlank()) {
+            id = UUID.randomUUID().toString()
+            prefs.edit().putString("user_device_id", id).apply()
+        }
+        return id
+    }
+
     // --- Custom (Added) Recipes Persistence ---
 
     @Synchronized

@@ -1,7 +1,9 @@
 package com.example.myrecipeapp.presentation.screen.recipe_details
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Egg
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Remove
@@ -49,15 +52,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.example.myrecipeapp.R
 import com.example.myrecipeapp.data.remote.dto.RecipeDTO
 import com.example.myrecipeapp.presentation.utils.IngredientScaler
+import com.example.myrecipeapp.ui.theme.MyOrange
 import com.example.myrecipeapp.ui.theme.MyOrange
 
 @Composable
@@ -86,15 +93,46 @@ fun RecipeDetailsContent(
             .background(color = MyOrange.copy(alpha = 0.02f)),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        AsyncImage(
-            model = details.image,
-            contentDescription = details.name,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(24.dp)),
-            contentScale = ContentScale.Crop
-        )
+        if (details.image.isNotBlank()) {
+            AsyncImage(
+                model = details.image,
+                contentDescription = details.name,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(24.dp)),
+                contentScale = ContentScale.Crop,
+                error = painterResource(id = R.drawable.playstore_icon_512)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MyOrange.copy(alpha = 0.08f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .shadow(elevation = 3.dp, shape = RoundedCornerShape(16.dp), spotColor = MyOrange.copy(alpha = 0.3f))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .border(width = 1.dp, color = MyOrange.copy(alpha = 0.2f), shape = RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.playstore_icon_512),
+                        contentDescription = "Default Recipe Image",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
+        }
 
         // Recipe Title & Tags
         DetailSection(title = "Recipe Details", icon = Icons.Default.RemoveRedEye) {
@@ -115,34 +153,15 @@ fun RecipeDetailsContent(
                 Spacer(modifier = Modifier.width(12.dp))
                 InfoChip(label = details.difficulty, icon = Icons.Default.Star)
                 Spacer(modifier = Modifier.width(12.dp))
-                InfoChip(
-                    label = details.mealType.firstOrNull() ?: "Dish",
-                    icon = Icons.Default.Bolt
-                )
+                if (details.isPrivate) {
+                    InfoChip(label = "Private", icon = Icons.Default.Lock)
+                } else {
+                    InfoChip(
+                        label = details.mealType.firstOrNull() ?: "Dish",
+                        icon = Icons.Default.Bolt
+                    )
+                }
             }
-        }
-
-        // Prominent "Start Cooking Mode" Button
-        Button(
-            onClick = onStartCookingClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MyOrange)
-        ) {
-            Icon(
-                imageVector = Icons.Default.RestaurantMenu,
-                contentDescription = "Start Cooking",
-                tint = Color.White
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Start Cooking Mode",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White
-            )
         }
 
         // At a Glance Stats with Interactive Portion / Servings Scaler
@@ -205,11 +224,21 @@ fun RecipeDetailsContent(
                             fontSize = 14.sp,
                             color = Color.DarkGray
                         )
-                        Text(
-                            text = if (currentServings != originalServings) "Scaled from $originalServings" else "Default portion",
-                            fontSize = 11.sp,
-                            color = Color.Gray
-                        )
+                        if (currentServings != originalServings) {
+                            val factor = String.format("%.1fx", currentServings.toDouble() / originalServings.toDouble())
+                            Text(
+                                text = "Scaled from $originalServings ($factor)",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MyOrange
+                            )
+                        } else {
+                            Text(
+                                text = "Default ($originalServings servings)",
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                        }
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -260,38 +289,36 @@ fun RecipeDetailsContent(
             }
         }
 
-        // Ingredients with Grocery List Integration
-        DetailSection(title = "Ingredients (${scaledIngredients.size})", icon = Icons.Default.Restaurant) {
-            // "Add All to Grocery List" action
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.End
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        onAddAllToShoppingList(scaledIngredients)
-                        Toast.makeText(context, "Added all ingredients to Grocery List! 🛒", Toast.LENGTH_SHORT).show()
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddShoppingCart,
-                        contentDescription = "Add all to list",
-                        modifier = Modifier.size(16.dp),
-                        tint = MyOrange
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Add to Grocery List",
-                        fontSize = 12.sp,
-                        color = MyOrange,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
+        // Prominent "Start Cooking Mode" Button (placed below "At a Glance" box)
+        Button(
+            onClick = onStartCookingClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MyOrange)
+        ) {
+            Icon(
+                imageVector = Icons.Default.RestaurantMenu,
+                contentDescription = "Start Cooking",
+                tint = Color.White
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (currentServings != originalServings) "Start Cooking Mode ($currentServings Servings)" else "Start Cooking Mode",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
 
+        // Ingredients with Grocery List Integration
+        val ingredientsTitle = if (currentServings != originalServings) {
+            "Ingredients (Scaled for $currentServings people)"
+        } else {
+            "Ingredients (${scaledIngredients.size})"
+        }
+        DetailSection(title = ingredientsTitle, icon = Icons.Default.Restaurant) {
             scaledIngredients.forEach { ingredient ->
                 Row(
                     modifier = Modifier
@@ -332,11 +359,53 @@ fun RecipeDetailsContent(
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // "Add All to Grocery List" action (placed below the points)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        onAddAllToShoppingList(scaledIngredients)
+                        Toast.makeText(context, "Added all ingredients to Grocery List! 🛒", Toast.LENGTH_SHORT).show()
+                    },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddShoppingCart,
+                        contentDescription = "Add all to list",
+                        modifier = Modifier.size(16.dp),
+                        tint = MyOrange
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Add to Grocery List",
+                        fontSize = 12.sp,
+                        color = MyOrange,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
 
         // Instructions
-        DetailSection(title = "Instructions", icon = Icons.Default.Info) {
+        val instructionsTitle = if (currentServings != originalServings) {
+            "Instructions (Scaled for $currentServings people)"
+        } else {
+            "Instructions"
+        }
+        DetailSection(title = instructionsTitle, icon = Icons.Default.Info) {
             details.instructions.forEachIndexed { index, instruction ->
+                val displayInstruction = IngredientScaler.scaleInstruction(
+                    instruction,
+                    originalServings,
+                    currentServings
+                )
                 Row(
                     modifier = Modifier.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.Top
@@ -359,7 +428,7 @@ fun RecipeDetailsContent(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Text(
-                        text = instruction,
+                        text = displayInstruction,
                         color = Color.DarkGray.copy(alpha = 0.85f),
                         fontSize = 14.sp,
                         lineHeight = 20.sp

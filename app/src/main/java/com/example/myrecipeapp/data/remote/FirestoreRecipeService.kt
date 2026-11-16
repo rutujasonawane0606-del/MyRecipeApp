@@ -11,7 +11,7 @@ class FirestoreRecipeService {
     private val firestore by lazy { FirebaseFirestore.getInstance() }
     private val recipesCollection by lazy { firestore.collection("custom_recipes") }
 
-    suspend fun getCustomRecipes(): List<RecipeDTO> {
+    suspend fun getCustomRecipes(currentDeviceId: String = ""): List<RecipeDTO> {
         return try {
             val snapshot = recipesCollection.get().await()
             val list = mutableListOf<RecipeDTO>()
@@ -19,23 +19,63 @@ class FirestoreRecipeService {
                 try {
                     val data = doc.data
                     if (data != null) {
+                        val isPrivate = (data["isPrivate"] as? Boolean)
+                            ?: (data["private"] as? Boolean)
+                            ?: false
+                        val creatorId = (data["creatorId"] as? String)?.trim() ?: ""
+
+                        // Privacy rule: If private and belongs to another device, hide from this user
+                        if (isPrivate && creatorId.isNotBlank() && creatorId != currentDeviceId) {
+                            continue
+                        }
+
+                        val parsedName = ((data["name"] ?: data["title"]) as? String)?.trim()
+                        val finalName = if (!parsedName.isNullOrBlank()) {
+                            parsedName
+                        } else {
+                            val c = (data["cuisine"] as? String)?.trim()
+                            if (!c.isNullOrBlank()) "$c Dish" else "Recipe #${doc.id}"
+                        }
+
+                        val rawPrep = (data["prepTimeMinutes"] ?: data["prepTime"] ?: data["prep"]).toIntSafe(0)
+                        val rawCook = (data["cookTimeMinutes"] ?: data["cookTime"] ?: data["cook"]).toIntSafe(0)
+                        val rawCal = (data["caloriesPerServing"] ?: data["calories"] ?: data["cal"]).toIntSafe(0)
+
                         val recipe = RecipeDTO(
-                            id = (data["id"] as? Number)?.toInt() ?: doc.id.toIntOrNull() ?: 0,
-                            name = data["name"] as? String ?: "",
-                            cuisine = data["cuisine"] as? String ?: "",
-                            difficulty = data["difficulty"] as? String ?: "Easy",
-                            prepTimeMinutes = (data["prepTimeMinutes"] as? Number)?.toInt() ?: 0,
-                            cookTimeMinutes = (data["cookTimeMinutes"] as? Number)?.toInt() ?: 0,
-                            servings = (data["servings"] as? Number)?.toInt() ?: 4,
-                            caloriesPerServing = (data["caloriesPerServing"] as? Number)?.toInt() ?: 0,
-                            rating = (data["rating"] as? Number)?.toDouble() ?: 5.0,
-                            reviewCount = (data["reviewCount"] as? Number)?.toInt() ?: 1,
-                            userId = (data["userId"] as? Number)?.toInt() ?: 0,
-                            image = data["image"] as? String ?: "",
-                            ingredients = (data["ingredients"] as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
-                            instructions = (data["instructions"] as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList(),
-                            mealType = (data["mealType"] as? List<*>)?.mapNotNull { it?.toString() } ?: listOf("Dinner"),
-                            tags = (data["tags"] as? List<*>)?.mapNotNull { it?.toString() } ?: emptyList()
+                            id = (data["id"] ?: doc.id).toIntSafe(doc.id.toIntOrNull() ?: 0),
+                            name = finalName,
+                            cuisine = (data["cuisine"] as? String)?.trim() ?: "",
+                            difficulty = (data["difficulty"] ?: data["diff"]) as? String ?: "Easy",
+                            prepTimeMinutes = if (rawPrep > 0) rawPrep else 15,
+                            cookTimeMinutes = if (rawCook > 0) rawCook else 20,
+                            servings = (data["servings"] ?: data["serving"]).toIntSafe(4),
+                            caloriesPerServing = if (rawCal > 0) rawCal else 300,
+                            rating = (data["rating"] ?: data["rate"]).toDoubleSafe(5.0),
+                            reviewCount = data["reviewCount"].toIntSafe(1),
+                            userId = data["userId"].toIntSafe(0),
+                            image = (data["image"] as? String)?.trim() ?: "",
+                            ingredients = when (val ing = data["ingredients"]) {
+                                is List<*> -> ing.mapNotNull { it?.toString() }
+                                is String -> if (ing.isNotBlank()) listOf(ing) else emptyList()
+                                else -> emptyList()
+                            },
+                            instructions = when (val ins = data["instructions"]) {
+                                is List<*> -> ins.mapNotNull { it?.toString() }
+                                is String -> if (ins.isNotBlank()) listOf(ins) else emptyList()
+                                else -> emptyList()
+                            },
+                            mealType = when (val mt = data["mealType"]) {
+                                is List<*> -> mt.mapNotNull { it?.toString() }
+                                is String -> if (mt.isNotBlank()) listOf(mt) else listOf("Dinner")
+                                else -> listOf("Dinner")
+                            },
+                            tags = when (val tg = data["tags"]) {
+                                is List<*> -> tg.mapNotNull { it?.toString() }
+                                is String -> if (tg.isNotBlank()) listOf(tg) else emptyList()
+                                else -> emptyList()
+                            },
+                            isPrivate = isPrivate,
+                            creatorId = creatorId
                         )
                         list.add(recipe)
                     }
@@ -71,6 +111,32 @@ class FirestoreRecipeService {
         } catch (e: Exception) {
             Log.e("FirestoreRecipeService", "Failed to delete recipe from Firestore", e)
             false
+        }
+    }
+
+    private fun Any?.toIntSafe(default: Int = 0): Int {
+        return when (this) {
+            is Number -> this.toInt()
+            is String -> {
+                val trimmed = this.trim()
+                trimmed.toIntOrNull()
+                    ?: Regex("""\d+""").find(trimmed)?.value?.toIntOrNull()
+                    ?: default
+            }
+            else -> default
+        }
+    }
+
+    private fun Any?.toDoubleSafe(default: Double = 0.0): Double {
+        return when (this) {
+            is Number -> this.toDouble()
+            is String -> {
+                val trimmed = this.trim()
+                trimmed.toDoubleOrNull()
+                    ?: Regex("""\d+(\.\d+)?""").find(trimmed)?.value?.toDoubleOrNull()
+                    ?: default
+            }
+            else -> default
         }
     }
 }
