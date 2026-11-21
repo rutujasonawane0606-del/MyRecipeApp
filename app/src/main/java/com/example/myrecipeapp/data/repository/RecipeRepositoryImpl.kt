@@ -35,10 +35,10 @@ class RecipeRepositoryImpl(
 
         return try {
             val remoteRecipes = apiService.getALlRecipes().recipes
-            customRecipes + remoteRecipes
+            (customRecipes + remoteRecipes).distinctBy { it.id }.map { applyRatingOverride(it) }
         } catch (e: Exception) {
             if (customRecipes.isNotEmpty()) {
-                customRecipes
+                customRecipes.distinctBy { it.id }.map { applyRatingOverride(it) }
             } else {
                 throw e
             }
@@ -48,9 +48,19 @@ class RecipeRepositoryImpl(
     override suspend fun getRecipeById(id: Int): RecipeDTO {
         val localMatch = localStorage.getCustomRecipes().find { it.id == id }
         if (localMatch != null) {
-            return localMatch
+            return applyRatingOverride(localMatch)
         }
-        return apiService.getALlRecipesById(id)
+        val remote = apiService.getALlRecipesById(id)
+        return applyRatingOverride(remote)
+    }
+
+    private fun applyRatingOverride(recipe: RecipeDTO): RecipeDTO {
+        val override = localStorage.getRecipeRatingOverride(recipe.id)
+        return if (override != null) {
+            recipe.copy(rating = override.first, reviewCount = override.second)
+        } else {
+            recipe
+        }
     }
 
     override suspend fun addRecipe(request: AddRecipeRequest): RecipeDTO {
@@ -131,6 +141,20 @@ class RecipeRepositoryImpl(
     override fun toggleFavorite(recipeId: Int): Boolean = localStorage.toggleFavorite(recipeId)
 
     override fun isFavorite(recipeId: Int): Boolean = localStorage.isFavorite(recipeId)
+
+    // Rating
+    override suspend fun updateRecipeRating(id: Int, newRating: Double, newReviewCount: Int) {
+        localStorage.updateRecipeRating(id, newRating, newReviewCount)
+        try {
+            firestoreService.updateRecipeRating(id, newRating, newReviewCount)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override fun getUserRating(recipeId: Int): Int = localStorage.getUserRating(recipeId)
+
+    override fun saveUserRating(recipeId: Int, rating: Int) = localStorage.saveUserRating(recipeId, rating)
 
     // Shopping List
     override fun getShoppingList(): List<ShoppingItem> = localStorage.getShoppingList()

@@ -103,6 +103,23 @@ class FirestoreRecipeService {
         }
     }
 
+    suspend fun updateRecipeRating(id: Int, rating: Double, reviewCount: Int): Boolean {
+        return try {
+            recipesCollection.document(id.toString())
+                .update(
+                    mapOf(
+                        "rating" to rating,
+                        "reviewCount" to reviewCount
+                    )
+                ).await()
+            Log.d("FirestoreRecipeService", "Rating updated for recipe $id in Firestore: $rating ($reviewCount reviews)")
+            true
+        } catch (e: Exception) {
+            Log.e("FirestoreRecipeService", "Failed to update rating in Firestore", e)
+            false
+        }
+    }
+
     suspend fun deleteRecipe(id: Int): Boolean {
         return try {
             recipesCollection.document(id.toString()).delete().await()
@@ -114,29 +131,31 @@ class FirestoreRecipeService {
         }
     }
 
-    private fun Any?.toIntSafe(default: Int = 0): Int {
-        return when (this) {
-            is Number -> this.toInt()
-            is String -> {
-                val trimmed = this.trim()
-                trimmed.toIntOrNull()
-                    ?: Regex("""\d+""").find(trimmed)?.value?.toIntOrNull()
-                    ?: default
+    companion object {
+        internal fun Any?.toIntSafe(default: Int = 0): Int {
+            return when (this) {
+                is Number -> this.toInt()
+                is String -> {
+                    val trimmed = this.trim()
+                    trimmed.toIntOrNull()
+                        ?: Regex("""\d+""").find(trimmed)?.value?.toIntOrNull()
+                        ?: default
+                }
+                else -> default
             }
-            else -> default
         }
-    }
 
-    private fun Any?.toDoubleSafe(default: Double = 0.0): Double {
-        return when (this) {
-            is Number -> this.toDouble()
-            is String -> {
-                val trimmed = this.trim()
-                trimmed.toDoubleOrNull()
-                    ?: Regex("""\d+(\.\d+)?""").find(trimmed)?.value?.toDoubleOrNull()
-                    ?: default
+        internal fun Any?.toDoubleSafe(default: Double = 0.0): Double {
+            return when (this) {
+                is Number -> this.toDouble()
+                is String -> {
+                    val trimmed = this.trim()
+                    trimmed.toDoubleOrNull()
+                        ?: Regex("""\d+(\.\d+)?""").find(trimmed)?.value?.toDoubleOrNull()
+                        ?: default
+                }
+                else -> default
             }
-            else -> default
         }
     }
 }

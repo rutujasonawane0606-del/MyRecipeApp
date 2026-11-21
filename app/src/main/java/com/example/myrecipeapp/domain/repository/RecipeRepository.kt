@@ -26,6 +26,13 @@ interface RecipeRepository {
 
     fun isFavorite(recipeId: Int): Boolean
 
+    // Rating
+    suspend fun updateRecipeRating(id: Int, newRating: Double, newReviewCount: Int)
+
+    fun getUserRating(recipeId: Int): Int
+
+    fun saveUserRating(recipeId: Int, rating: Int)
+
     // Shopping List
     fun getShoppingList(): List<ShoppingItem>
 

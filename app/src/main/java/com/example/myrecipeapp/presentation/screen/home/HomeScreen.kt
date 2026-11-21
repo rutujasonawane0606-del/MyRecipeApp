@@ -77,7 +77,7 @@ fun HomeScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Recipes",
+                        "Recipe Studio",
                         fontWeight = FontWeight.Bold,
                         color = Color.DarkGray
                     )

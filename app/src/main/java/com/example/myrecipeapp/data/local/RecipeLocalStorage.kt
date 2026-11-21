@@ -138,6 +138,49 @@ class RecipeLocalStorage(
         return isNowFavorite
     }
 
+    // --- Recipe Ratings Persistence ---
+
+    fun getUserRating(recipeId: Int): Int {
+        return prefs.getInt("user_rating_$recipeId", 0)
+    }
+
+    fun saveUserRating(recipeId: Int, rating: Int) {
+        prefs.edit().putInt("user_rating_$recipeId", rating).apply()
+    }
+
+    @Synchronized
+    fun updateRecipeRating(recipeId: Int, newRating: Double, newReviewCount: Int): RecipeDTO? {
+        val current = getCustomRecipes().toMutableList()
+        val index = current.indexOfFirst { it.id == recipeId }
+        if (index >= 0) {
+            val updated = current[index].copy(
+                rating = newRating,
+                reviewCount = newReviewCount
+            )
+            current[index] = updated
+            try {
+                customRecipesFile.writeText(json.encodeToString(current))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            return updated
+        }
+        // Also cache override for standard API recipes
+        prefs.edit().putString("rating_override_$recipeId", "$newRating:$newReviewCount").apply()
+        return null
+    }
+
+    fun getRecipeRatingOverride(recipeId: Int): Pair<Double, Int>? {
+        val saved = prefs.getString("rating_override_$recipeId", null) ?: return null
+        val parts = saved.split(":")
+        if (parts.size == 2) {
+            val r = parts[0].toDoubleOrNull()
+            val c = parts[1].toIntOrNull()
+            if (r != null && c != null) return Pair(r, c)
+        }
+        return null
+    }
+
     // --- Shopping List Persistence ---
 
     @Synchronized

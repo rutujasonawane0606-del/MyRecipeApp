@@ -10,10 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import com.example.myrecipeapp.ui.theme.MyOrange
 
-@Preview(
-    showSystemUi = true,
-    showBackground = true
-)
+
 @Composable
 fun LoadingIndicator(strokeWidth: Dp) {
 

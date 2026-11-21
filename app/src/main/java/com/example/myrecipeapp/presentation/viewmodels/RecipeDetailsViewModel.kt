@@ -39,12 +39,17 @@ class RecipeDetailsViewModel : ViewModel() {
     var currentServings by mutableIntStateOf(4)
         private set
 
+    // User's own rating for this recipe (0 if not rated yet, 1..5 if rated)
+    var userRating by mutableIntStateOf(0)
+        private set
+
     fun fetchRecipeDetail(id: Int) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             isFavorite = repository.isFavorite(id)
             isCustomRecipe = repository.isCustomRecipe(id)
+            userRating = repository.getUserRating(id)
             try {
                 val fetched = repository.getRecipeById(id)
                 recipe = fetched
@@ -53,6 +58,43 @@ class RecipeDetailsViewModel : ViewModel() {
                 errorMessage = e.message ?: "An unexpected error occurred"
             } finally {
                 isLoading = false
+            }
+        }
+    }
+
+    fun rateRecipe(selectedRating: Int) {
+        val current = recipe ?: return
+        val previousUserRating = userRating
+        userRating = selectedRating
+        repository.saveUserRating(current.id, selectedRating)
+
+        // Compute updated rating and review count
+        val newReviewCount: Int
+        val newRatingVal: Double
+
+        if (previousUserRating == 0) {
+            // First time rating by this user
+            newReviewCount = if (current.reviewCount > 0) current.reviewCount + 1 else 1
+            val totalScore = (current.rating * current.reviewCount) + selectedRating
+            newRatingVal = Math.round((totalScore / newReviewCount) * 10.0) / 10.0
+        } else {
+            // User updating their previous rating
+            newReviewCount = if (current.reviewCount > 0) current.reviewCount else 1
+            val totalScore = (current.rating * newReviewCount) - previousUserRating + selectedRating
+            newRatingVal = Math.round((totalScore / newReviewCount) * 10.0) / 10.0
+        }
+
+        val updated = current.copy(
+            rating = newRatingVal.coerceIn(1.0, 5.0),
+            reviewCount = newReviewCount
+        )
+        recipe = updated
+
+        viewModelScope.launch {
+            try {
+                repository.updateRecipeRating(current.id, updated.rating, updated.reviewCount)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

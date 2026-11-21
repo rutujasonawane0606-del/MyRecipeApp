@@ -642,9 +642,9 @@ fun AddRecipeScreen(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = if (viewModel.isPrivate)
-                                        "फक्त तुम्हालाच दिसेल (इतर युझर्सना दिसणार नाही)"
+                                        "Only visible to you on this device"
                                     else
-                                        "इतर सर्व ॲप युझर्सना दिसेल",
+                                        "Shared with all community users",
                                     fontSize = 12.sp,
                                     color = Color.Gray
                                 )

@@ -71,8 +71,10 @@ import com.example.myrecipeapp.ui.theme.MyOrange
 fun RecipeDetailsContent(
     details: RecipeDTO,
     currentServings: Int,
+    userRating: Int = 0,
     onIncrementServings: () -> Unit,
     onDecrementServings: () -> Unit,
+    onRateRecipe: (Int) -> Unit = {},
     onAddAllToShoppingList: (List<String>) -> Unit,
     onAddSingleIngredientToShoppingList: (String) -> Unit,
     onStartCookingClick: () -> Unit
@@ -150,9 +152,12 @@ fun RecipeDetailsContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 InfoChip(label = details.cuisine, icon = Icons.Default.Public)
-                Spacer(modifier = Modifier.width(12.dp))
-                InfoChip(label = details.difficulty, icon = Icons.Default.Star)
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+                InfoChip(
+                    label = if (details.rating > 0.0) String.format("%.1f ⭐", details.rating) else details.difficulty,
+                    icon = Icons.Default.Star
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 if (details.isPrivate) {
                     InfoChip(label = "Private", icon = Icons.Default.Lock)
                 } else {
@@ -437,6 +442,76 @@ fun RecipeDetailsContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        // Rating & Feedback Card
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Rating",
+                        tint = Color(0xFFFFB300),
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (details.rating > 0.0) String.format("%.1f / 5.0", details.rating) else "Not Rated Yet",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.DarkGray
+                    )
+                    if (details.reviewCount > 0) {
+                        Text(
+                            text = " (${details.reviewCount} ${if (details.reviewCount == 1) "review" else "reviews"})",
+                            fontSize = 13.sp,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                Text(
+                    text = if (userRating > 0) "Your Rating: $userRating ⭐ (Tap to change)" else "Tap a star to rate this recipe",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (userRating > 0) MyOrange else Color.Gray
+                )
+
+                // 5 Interactive Rating Stars
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (star in 1..5) {
+                        val isFilled = if (userRating > 0) star <= userRating else star <= details.rating.toInt()
+                        IconButton(
+                            onClick = { onRateRecipe(star) },
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Star,
+                                contentDescription = "Rate $star Stars",
+                                tint = if (isFilled) Color(0xFFFFB300) else Color(0xFFE0E0E0),
+                                modifier = Modifier.size(34.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }

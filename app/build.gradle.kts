@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.sunbeam.myrecipeapp"
+        applicationId = "com.example.myrecipeapp"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

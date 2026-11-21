@@ -119,8 +119,13 @@ fun RecipeDetailsScreen(
                     RecipeDetailsContent(
                         details = viewModel.recipe!!,
                         currentServings = viewModel.currentServings,
+                        userRating = viewModel.userRating,
                         onIncrementServings = viewModel::incrementServings,
                         onDecrementServings = viewModel::decrementServings,
+                        onRateRecipe = { star ->
+                            viewModel.rateRecipe(star)
+                            Toast.makeText(context, "Rated $star ⭐! Thank you!", Toast.LENGTH_SHORT).show()
+                        },
                         onAddAllToShoppingList = { scaledList ->
                             viewModel.addAllToShoppingList(scaledList)
                         },
@@ -191,7 +196,7 @@ private fun shareRecipe(context: Context, recipe: RecipeDTO?, currentServings: I
             appendLine("  ${index + 1}. $scaledStep")
         }
         appendLine()
-        appendLine("Shared from My Recipe App ✨")
+        appendLine("Shared from Recipe Studio ✨")
     }
 
     val intent = Intent(Intent.ACTION_SEND).apply {
