@@ -1,15 +1,41 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Release & signing artifacts
+/release/
+app/release/
+*.jks
+*.keystore
+
+# Gradle & build directories
+.gradle/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Local configuration
 local.properties
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+
+# macOS / OS files
+.DS_Store
+Thumbs.db
+
+# Play Store asset generation / raw screenshots (kept outside git)
+raw_screenshots/
+playstore_screenshots/
+playstore_shot_*.png
+playstore_feature_graphic_1024x500.png
+playstore_icon_512.png
+app/src/main/playstore_*.png
+generate_screenshots.py
+process_user_screenshots.py
+app/google-services (2).json

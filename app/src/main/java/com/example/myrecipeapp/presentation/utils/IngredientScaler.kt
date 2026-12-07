@@ -77,45 +77,34 @@ object IngredientScaler {
         val factor = currentServings.toDouble() / originalServings.toDouble()
 
         // Measurement units & countable items that should be scaled
-        val unitsPattern = """(?i)\b(cups?|tbsp|tablespoons?|tsp|teaspoons?|grams?|g|kg|kilograms?|ml|milliliters?|liters?|l|cloves?|pinch(?:es)?|pieces?|slices?|bunches?|can(?:s)?|packets?|drops?|onions?|potatoes?|eggs?|chillies?|chilis?|tomatoes?|carrots?|lemons?)\b"""
+        val unitsPattern = """\b(cups?|tbsp|tablespoons?|tsp|teaspoons?|grams?|g|kg|kilograms?|ml|milliliters?|liters?|l|cloves?|pinch(?:es)?|pieces?|slices?|bunches?|can(?:s)?|packets?|drops?|onions?|potatoes?|eggs?|chillies?|chilis?|tomatoes?|carrots?|lemons?)\b"""
 
-        // 1. Mixed fractions: e.g. "1 1/2 cups"
-        val mixedRegex = Regex("""(\b\d+\s+\d+/\d+)\s*($unitsPattern)""")
-        var result = mixedRegex.replace(instruction) { match ->
-            val numStr = match.groupValues[1]
-            val unit = match.groupValues[2]
-            val parts = numStr.split(" ")
-            val whole = parts[0].toDoubleOrNull() ?: 0.0
-            val fracParts = parts[1].split("/")
-            val num = fracParts[0].toDoubleOrNull() ?: 0.0
-            val den = fracParts[1].toDoubleOrNull() ?: 1.0
-            val scaledVal = (whole + (num / den)) * factor
-            "${formatQuantity(scaledVal)} $unit"
+        // Single-pass regex so already-scaled quantities are never re-scaled by subsequent passes
+        val quantityWithUnitRegex = Regex(
+            """(?:\b(\d+)\s+(\d+)/(\d+)|\b(\d+)/(\d+)|\b(\d+(?:\.\d+)?))\s*($unitsPattern)""",
+            RegexOption.IGNORE_CASE
+        )
+
+        return quantityWithUnitRegex.replace(instruction) { match ->
+            val unit = match.groupValues[7]
+            val baseValue = when {
+                match.groupValues[1].isNotEmpty() -> {
+                    val whole = match.groupValues[1].toDoubleOrNull() ?: 0.0
+                    val num = match.groupValues[2].toDoubleOrNull() ?: 0.0
+                    val den = match.groupValues[3].toDoubleOrNull() ?: 1.0
+                    whole + (num / den)
+                }
+                match.groupValues[4].isNotEmpty() -> {
+                    val num = match.groupValues[4].toDoubleOrNull() ?: 0.0
+                    val den = match.groupValues[5].toDoubleOrNull() ?: 1.0
+                    num / den
+                }
+                else -> {
+                    match.groupValues[6].toDoubleOrNull() ?: return@replace match.value
+                }
+            }
+            "${formatQuantity(baseValue * factor)} $unit"
         }
-
-        // 2. Simple fractions: e.g. "1/4 cup", "1/2 tsp"
-        val fracRegex = Regex("""(\b\d+/\d+)\s*($unitsPattern)""")
-        result = fracRegex.replace(result) { match ->
-            val numStr = match.groupValues[1]
-            val unit = match.groupValues[2]
-            val fracParts = numStr.split("/")
-            val num = fracParts[0].toDoubleOrNull() ?: 0.0
-            val den = fracParts[1].toDoubleOrNull() ?: 1.0
-            val scaledVal = (num / den) * factor
-            "${formatQuantity(scaledVal)} $unit"
-        }
-
-        // 3. Whole or decimal numbers: e.g. "2 cups", "2.5 tbsp", "200g"
-        val decimalRegex = Regex("""(\b\d+(?:\.\d+)?)\s*($unitsPattern)""")
-        result = decimalRegex.replace(result) { match ->
-            val valStr = match.groupValues[1]
-            val unit = match.groupValues[2]
-            val value = valStr.toDoubleOrNull() ?: return@replace match.value
-            val scaledVal = value * factor
-            "${formatQuantity(scaledVal)} $unit"
-        }
-
-        return result
     }
 
     private fun formatQuantity(value: Double): String {
