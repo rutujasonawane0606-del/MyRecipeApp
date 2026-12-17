@@ -135,6 +135,20 @@ class HomeViewModel : ViewModel() {
         applyFilters()
     }
 
+    val hasActiveFilters: Boolean
+        get() = searchQuery.isNotBlank() ||
+            selectedCategory != "All" ||
+            activeQuickFilter != QuickFilter.ALL ||
+            activeSort != RecipeSort.DEFAULT
+
+    fun resetFilters() {
+        searchQuery = ""
+        selectedCategory = "All"
+        activeQuickFilter = QuickFilter.ALL
+        activeSort = RecipeSort.DEFAULT
+        applyFilters()
+    }
+
     fun onCategorySelected(category: String) {
         selectedCategory = category
         applyFilters()

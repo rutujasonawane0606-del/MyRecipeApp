@@ -26,10 +26,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,6 +106,15 @@ fun HomeScreen(
                                 tint = Color.DarkGray
                             )
                         }
+                    }
+
+                    // Refresh Recipes Button
+                    IconButton(onClick = { viewModel.fetchRecipes() }) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh Recipes",
+                            tint = Color.DarkGray
+                        )
                     }
 
                     // Sort menu button
@@ -298,6 +310,16 @@ fun HomeScreen(
                                             fontSize = 13.sp,
                                             color = Color.Gray
                                         )
+                                        if (viewModel.hasActiveFilters) {
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                            Button(
+                                                onClick = { viewModel.resetFilters() },
+                                                colors = ButtonDefaults.buttonColors(containerColor = MyOrange),
+                                                shape = RoundedCornerShape(12.dp)
+                                            ) {
+                                                Text("Reset Filters", color = Color.White)
+                                            }
+                                        }
                                     }
                                 }
                             }

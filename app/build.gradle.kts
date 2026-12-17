@@ -15,8 +15,8 @@ android {
         applicationId = "com.sunbeam.myrecipeapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -69,6 +69,9 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
+    // Update transitive fragment dependency reported by Play Console
+    implementation("androidx.fragment:fragment-ktx:1.8.9")
+
     // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -84,5 +87,7 @@ configurations.all {
         force("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
         force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10")
         force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10")
+        force("androidx.fragment:fragment:1.8.9")
+        force("androidx.fragment:fragment-ktx:1.8.9")
     }
 }
