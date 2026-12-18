@@ -1,0 +1,378 @@
+[
+  {
+    "name": "Kanda Poha",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 15,
+    "servings": 2,
+    "caloriesPerServing": 250,
+    "mealType": ["Breakfast"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/01_kanda_poha.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "2 cups Thick Poha",
+      "1 large Onion chopped",
+      "2 tbsp Oil",
+      "1 tsp Mustard seeds",
+      "0.5 tsp Turmeric powder",
+      "2 tbsp Peanuts",
+      "1 tsp Salt"
+    ],
+    "instructions": [
+      "Rinse poha gently in water and drain completely.",
+      "Heat oil in a pan for 2 minutes and roast peanuts until crunchy.",
+      "Add mustard seeds and chopped onions, cook for 5 minutes until soft.",
+      "Add turmeric, salt, and poha; mix well and steam covered for 4 minutes."
+    ]
+  },
+  {
+    "name": "Paneer Butter Masala",
+    "cuisine": "Indian",
+    "difficulty": "Medium",
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 25,
+    "servings": 4,
+    "caloriesPerServing": 380,
+    "mealType": ["Dinner"],
+    "tags": ["Indian", "Medium"],
+    "image": "images/02_paneer_butter_masala.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "250 g Paneer cubes",
+      "3 medium Tomatoes pureed",
+      "2 tbsp Butter",
+      "1 tbsp Ginger garlic paste",
+      "1 tsp Red chili powder",
+      "0.5 cup Fresh cream",
+      "1 tsp Garam masala"
+    ],
+    "instructions": [
+      "Melt butter in a pan and saute ginger garlic paste for 2 minutes.",
+      "Add tomato puree and chili powder, cook for 10 minutes until thick.",
+      "Add paneer cubes, garam masala, and half cup water; simmer for 8 minutes.",
+      "Stir in fresh cream and serve hot."
+    ]
+  },
+  {
+    "name": "Crispy Veg Sandwich",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 10,
+    "servings": 2,
+    "caloriesPerServing": 220,
+    "mealType": ["Snack"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/03_crispy_veg_sandwich.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "4 slices Bread",
+      "1 small Cucumber sliced",
+      "1 small Tomato sliced",
+      "2 tbsp Butter",
+      "2 tbsp Green chutney",
+      "1 tsp Chaat masala"
+    ],
+    "instructions": [
+      "Spread butter and green chutney evenly on bread slices.",
+      "Layer cucumber, tomato slices, and sprinkle chaat masala.",
+      "Toast on a pan for 5 minutes until golden and crispy."
+    ]
+  },
+  {
+    "name": "Masala Oats",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 5,
+    "cookTimeMinutes": 10,
+    "servings": 2,
+    "caloriesPerServing": 190,
+    "mealType": ["Breakfast"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/04_masala_oats.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "1 cup Rolled oats",
+      "2 cups Water",
+      "1 small Onion chopped",
+      "1 small Carrot diced",
+      "0.5 tsp Turmeric powder",
+      "1 tsp Oil",
+      "1 tsp Salt"
+    ],
+    "instructions": [
+      "Heat oil in a pan and saute onions and carrots for 3 minutes.",
+      "Add turmeric, salt, and water; bring to a boil in 3 minutes.",
+      "Stir in oats and cook for 4 minutes until thick and creamy."
+    ]
+  },
+  {
+    "name": "Dal Tadka",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 20,
+    "servings": 4,
+    "caloriesPerServing": 260,
+    "mealType": ["Lunch"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/05_dal_tadka.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "1 cup Toor dal",
+      "3 cups Water",
+      "2 tbsp Ghee",
+      "1 tsp Cumin seeds",
+      "4 cloves Garlic chopped",
+      "1 medium Tomato chopped",
+      "0.5 tsp Turmeric powder"
+    ],
+    "instructions": [
+      "Pressure cook washed dal with turmeric and water for 12 minutes.",
+      "Heat ghee in a small pan and crackle cumin seeds and garlic for 2 minutes.",
+      "Add tomatoes and cook for 4 minutes, then pour tempering over hot dal."
+    ]
+  },
+  {
+    "name": "White Sauce Pasta",
+    "cuisine": "Italian",
+    "difficulty": "Medium",
+    "prepTimeMinutes": 10,
+    "cookTimeMinutes": 20,
+    "servings": 2,
+    "caloriesPerServing": 410,
+    "mealType": ["Dinner"],
+    "tags": ["Italian", "Medium"],
+    "image": "images/06_white_sauce_pasta.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "200 g Penne pasta",
+      "2 tbsp Butter",
+      "2 tbsp All-purpose flour",
+      "2 cups Milk",
+      "0.5 cup Mixed bell peppers",
+      "0.5 cup Grated cheese",
+      "1 tsp Oregano"
+    ],
+    "instructions": [
+      "Boil pasta in salted water for 10 minutes and drain.",
+      "Melt butter, whisk in flour for 2 minutes, then slowly add milk.",
+      "Simmer sauce for 5 minutes until smooth, add cheese, veggies, oregano, and pasta."
+    ]
+  },
+  {
+    "name": "Veg Hakka Noodles",
+    "cuisine": "Chinese",
+    "difficulty": "Medium",
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 15,
+    "servings": 3,
+    "caloriesPerServing": 340,
+    "mealType": ["Dinner"],
+    "tags": ["Chinese", "Medium"],
+    "image": "images/07_veg_hakka_noodles.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "200 g Hakka noodles",
+      "1 cup Shredded cabbage",
+      "1 medium Carrot julienned",
+      "1 medium Capsicum sliced",
+      "2 tbsp Soy sauce",
+      "1 tbsp Vinegar",
+      "2 tbsp Oil"
+    ],
+    "instructions": [
+      "Boil noodles for 7 minutes, drain, and toss with 1 tsp oil.",
+      "Heat oil on high flame and stir-fry all vegetables for 3 minutes.",
+      "Add noodles, soy sauce, and vinegar; toss well for 3 minutes and serve."
+    ]
+  },
+  {
+    "name": "Chocolate Mug Cake",
+    "cuisine": "American",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 5,
+    "cookTimeMinutes": 3,
+    "servings": 1,
+    "caloriesPerServing": 310,
+    "mealType": ["Dessert"],
+    "tags": ["American", "Easy"],
+    "image": "images/08_chocolate_mug_cake.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "4 tbsp All-purpose flour",
+      "2 tbsp Cocoa powder",
+      "3 tbsp Sugar",
+      "4 tbsp Milk",
+      "2 tbsp Melted butter",
+      "0.25 tsp Baking powder"
+    ],
+    "instructions": [
+      "Mix flour, cocoa powder, sugar, and baking powder in a microwave-safe mug.",
+      "Add milk and melted butter; whisk for 1 minute until smooth batter forms.",
+      "Microwave on high for 2 minutes until risen and fluffy."
+    ]
+  },
+  {
+    "name": "Aloo Paratha",
+    "cuisine": "Indian",
+    "difficulty": "Medium",
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 15,
+    "servings": 3,
+    "caloriesPerServing": 330,
+    "mealType": ["Breakfast"],
+    "tags": ["Indian", "Medium"],
+    "image": "images/09_aloo_paratha.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "2 cups Whole wheat flour",
+      "3 medium Potatoes boiled",
+      "1 tsp Cumin powder",
+      "1 tsp Garam masala",
+      "2 Green chilies chopped",
+      "3 tbsp Ghee",
+      "1 tsp Salt"
+    ],
+    "instructions": [
+      "Knead soft dough using wheat flour, salt, and water; rest for 10 minutes.",
+      "Mash boiled potatoes with spices and chilies to make stuffing.",
+      "Stuff dough balls, roll gently, and cook on hot tawa with ghee for 4 minutes each."
+    ]
+  },
+  {
+    "name": "Mango Smoothie Bowl",
+    "cuisine": "Continental",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 8,
+    "cookTimeMinutes": 0,
+    "servings": 2,
+    "caloriesPerServing": 210,
+    "mealType": ["Breakfast"],
+    "tags": ["Continental", "Easy"],
+    "image": "images/10_mango_smoothie_bowl.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "2 cups Ripe mango cubes",
+      "1 large Banana",
+      "0.5 cup Greek yogurt",
+      "1 tbsp Honey",
+      "2 tbsp Chia seeds",
+      "2 tbsp Sliced almonds"
+    ],
+    "instructions": [
+      "Blend mango, banana, yogurt, and honey for 2 minutes until thick and smooth.",
+      "Pour into bowls and top with chia seeds and sliced almonds.",
+      "Serve chilled immediately."
+    ]
+  },
+  {
+    "name": "Rajma Chawal Bowl",
+    "cuisine": "Indian",
+    "difficulty": "Hard",
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 35,
+    "servings": 4,
+    "caloriesPerServing": 430,
+    "mealType": ["Lunch"],
+    "tags": ["Indian", "Hard"],
+    "image": "images/11_rajma_chawal_bowl.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "1 cup Kidney beans soaked",
+      "1 cup Basmati rice",
+      "2 medium Onions chopped",
+      "3 medium Tomatoes pureed",
+      "1 tbsp Ginger garlic paste",
+      "1 tbsp Rajma masala",
+      "2 tbsp Oil"
+    ],
+    "instructions": [
+      "Pressure cook soaked rajma with salt for 20 minutes until soft.",
+      "Saute onions and ginger garlic paste in oil for 5 minutes, add tomato puree and spices.",
+      "Simmer rajma in masala gravy for 10 minutes and serve with steamed rice."
+    ]
+  },
+  {
+    "name": "Crispy Corn Chaat",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 5,
+    "cookTimeMinutes": 12,
+    "servings": 2,
+    "caloriesPerServing": 240,
+    "mealType": ["Snack"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/12_crispy_corn_chaat.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "2 cups Sweet corn kernels",
+      "3 tbsp Cornflour",
+      "1 tbsp Rice flour",
+      "1 small Onion finely chopped",
+      "1 tsp Chaat masala",
+      "1 tbsp Lemon juice",
+      "2 tbsp Oil"
+    ],
+    "instructions": [
+      "Boil corn kernels for 4 minutes, drain, and coat with cornflour and rice flour.",
+      "Shallow fry or air-fry coated corn for 6 minutes until golden and crisp.",
+      "Toss with chopped onion, chaat masala, and lemon juice."
+    ]
+  },
+  {
+    "name": "Mexican Bean Tacos",
+    "cuisine": "Mexican",
+    "difficulty": "Medium",
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 15,
+    "servings": 3,
+    "caloriesPerServing": 350,
+    "mealType": ["Dinner"],
+    "tags": ["Mexican", "Medium"],
+    "image": "",
+    "isPrivate": false,
+    "ingredients": [
+      "6 Taco shells",
+      "1 cup Boiled black beans",
+      "0.5 cup Corn kernels",
+      "1 medium Tomato diced",
+      "0.5 cup Shredded cheese",
+      "1 tsp Cumin powder",
+      "1 tbsp Olive oil"
+    ],
+    "instructions": [
+      "Warm olive oil and saute beans, corn, and cumin powder for 6 minutes.",
+      "Warm taco shells in a pan or oven for 3 minutes.",
+      "Fill shells with bean mixture, diced tomatoes, and shredded cheese."
+    ]
+  },
+  {
+    "name": "Classic Sooji Halwa",
+    "cuisine": "Indian",
+    "difficulty": "Easy",
+    "prepTimeMinutes": 5,
+    "cookTimeMinutes": 15,
+    "servings": 4,
+    "caloriesPerServing": 290,
+    "mealType": ["Dessert"],
+    "tags": ["Indian", "Easy"],
+    "image": "images/14_classic_sooji_halwa.jpg",
+    "isPrivate": false,
+    "ingredients": [
+      "1 cup Semolina (Sooji)",
+      "0.5 cup Ghee",
+      "1 cup Sugar",
+      "3 cups Hot water",
+      "0.5 tsp Cardamom powder",
+      "2 tbsp Cashews and raisins"
+    ],
+    "instructions": [
+      "Heat ghee in a pan and roast sooji on low flame for 7 minutes until fragrant.",
+      "Carefully pour hot water and stir continuously for 4 minutes.",
+      "Add sugar, cardamom powder, and dry fruits; cook for 4 minutes until ghee separates."
+    ]
+  }
+]
